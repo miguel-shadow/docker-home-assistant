@@ -1,0 +1,40 @@
+services:
+  homeassistant:
+    container_name: home-assistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    restart: on-failure:3
+    volumes:
+      - ./config:/config
+      - /etc/localtime:/etc/localtime:ro
+      - /run/dbus:/run/dbus:ro
+    network_mode: host
+
+  mosquitto:
+    container_name: mosquitto
+    image: eclipse-mosquitto:latest
+    restart: on-failure:3
+    ports:
+      - 1883:1883
+      - 9001:9001
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitto/log
+
+  govee2mqtt:
+    container_name: govee-mqtt
+    image: ghcr.io/wez/govee2mqtt:latest
+    restart: on-failure:3
+    environment:
+      - GOVEE_API_KEY=<goove_api_key>
+      - GOVEE_MQTT_HOST=<mqtt_broker_ip>
+      - GOVEE_MQTT_PORT=1883
+      - GOVEE_MQTT_USER=mosquitto_user
+      - GOVEE_MQTT_PASSWORD=<mqtt_user_password>
+      - GOVEE_TEMPERATURE_SCALE=C
+      - RUST_LOG_STYLE=always
+      - TZ=Europe/Madrid
+      - GOVEE_LAN_NO_MULTICAST=true
+      - GOVEE_LAN_BROADCAST_ALL=true
+      - GOVEE_LAN_BROADCAST_GLOBAL=true
+    network_mode: host
